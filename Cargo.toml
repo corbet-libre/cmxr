@@ -2,7 +2,7 @@
 name = "cmxr"
 version = "0.2.0"
 edition = "2021"
-license = "LGPL-3.0-or-later WITH LGPL-3.0-linking-exception"
+license = "LGPL-3.0-only WITH LGPL-3.0-linking-exception"
 description = "Semantic PipeWire control plane for local and network audio devices"
 
 [dependencies]

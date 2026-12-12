@@ -31,9 +31,7 @@ compatible:
 
 ## Licence
 
-`LGPL-3.0-or-later WITH LGPL-3.0-linking-exception`: the LGPL with the
-SPDX static-linking exception, since Rust links statically. See
-`COPYING` (GPL-3.0), `COPYING.LESSER` (LGPL-3.0) and `LICENSE-EXCEPTION`;
+`LGPL-3.0-only WITH LGPL-3.0-linking-exception`: see [LICENSE.md](LICENSE.md);
 `REUSE.toml` is authoritative for per-path identifiers.
 
 Earlier versions were released under FSL-1.1-ALv2 and keep those terms.
