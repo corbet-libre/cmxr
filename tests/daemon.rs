@@ -433,7 +433,7 @@ fn a_route_to_a_peer_that_is_not_answering_is_still_accepted_and_persisted() {
 /// spawn, because the spawn succeeded. JackTrip does exactly this when its UDP port is already
 /// bound — which is a live hazard, since the audio ports sit inside the kernel's ephemeral range.
 ///
-/// Observed on corbet-archlxc at 04:39 today: one healthy daemon respawning both of its JackTrip
+/// Observed on example-host in one run: one healthy daemon respawning both of its JackTrip
 /// children every couple of seconds, indefinitely, because the backoff only covered commands that
 /// could not be executed at all. The cost is a log flood and a spawn storm against a condition
 /// that retrying cannot fix.
@@ -563,7 +563,7 @@ fn a_graph_that_cannot_be_read_is_reported_as_an_error_not_served_silently() {
 
 /// A daemon that refuses to exist without a graph turns a transient into an outage.
 ///
-/// `pw-dump` runs under a six second timeout. On corbet-server at load average 17 it lost that
+/// `pw-dump` runs under a six second timeout. On example-host at load average 17 it lost that
 /// race, the daemon exited, systemd restarted it straight into the same timeout, and the loop held
 /// for as long as the load did — no daemon, nothing bound, both JackTrip legs gone, over a command
 /// that would have succeeded a minute later.
@@ -694,7 +694,7 @@ fn a_network_pipe_is_usable_here_but_never_advertised_to_a_peer() {
 /// not reading what it wrote.
 ///
 /// This is a regression test with a date on it: every one of the eleven endpoints on
-/// corbet-archlxc reported 1.0 while `wpctl` and the mixer both showed 0.40, because the read
+/// example-host reported 1.0 while `wpctl` and the mixer both showed 0.40, because the read
 /// preferred `Props.volume` -- a separate master knob that sits at unity on every node here -- to
 /// the `channelVolumes` array that actually carries the level. The tray had been confidently
 /// displaying 100% for a device at 40%.
@@ -748,7 +748,7 @@ fn an_event_that_changes_nothing_does_not_advance_the_revision() {
 ///
 /// Every `pw-dump` it runs connects to PipeWire as a Client, and `pw-dump --monitor` duly reports
 /// that Client arriving and leaving. Treating those as graph changes closed a loop through the
-/// daemon itself: measured on corbet-archlxc at 7.37 refreshes per second, sustained, on a graph
+/// daemon itself: measured on example-host at 7.37 refreshes per second, sustained, on a graph
 /// whose snapshot was byte-identical throughout -- 5% of a core to publish nothing.
 ///
 /// Proven in both directions on purpose. Without the second half this would still pass on a
@@ -900,7 +900,7 @@ fn a_remote_endpoint_refuses_a_level_change_rather_than_pretending() {
 /// BEHAVIORS: "PipeWire owns each host's local graph. Devices, streams, ports, mixing and local
 /// policy are its job. cmxr never becomes a second media graph." A local default is applied
 /// with `wpctl set-default`, so PipeWire already places new streams there; re-asserting it every
-/// pass added nothing and took away the ability to move a stream at all. Measured on corbet-server
+/// pass added nothing and took away the ability to move a stream at all. Measured on example-host
 /// before this: a stream moved by hand onto another sink was dragged back within five seconds,
 /// repeatedly, which made cmxr fight pavucontrol, wpctl and the desktop's own settings.
 #[test]
