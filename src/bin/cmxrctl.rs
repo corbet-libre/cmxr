@@ -12,6 +12,11 @@ async fn main() -> Result<()> {
     if arguments.is_empty() {
         usage();
     }
+    // Answered before the session bus is touched, so a release can be checked on a host with no desktop session.
+    if arguments == ["--version"] {
+        println!("cmxrctl {}", env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
     let connection = zbus::Connection::session()
         .await
         .context("connect to the session D-Bus")?;
