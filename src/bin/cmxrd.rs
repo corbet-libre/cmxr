@@ -205,7 +205,7 @@ impl AudioService {
 /// pw-dump, pw-dump connects as a Client, that Client's arrival and departure come straight back
 /// here as events, and the loop settles at whatever the debounce allows and stays there forever.
 ///
-/// Measured on corbet-archlxc before this filter: 7.37 revisions per second, sustained, on a graph
+/// Measured on example-host before this filter: 7.37 revisions per second, sustained, on a graph
 /// whose snapshot was byte-identical across seconds -- 5% of a core and a `pw-dump` process every
 /// 136 ms to publish nothing.
 const RELEVANT_TYPES: [&str; 4] = [
@@ -348,7 +348,7 @@ fn refresh(
             // there without help from us -- and re-asserting it every pass did not add anything,
             // it TOOK something away: moving a stream in pavucontrol, wpctl or the desktop's own
             // settings was undone within a couple of seconds, every time, with no way to keep it.
-            // Measured on corbet-server before this: a stream moved by hand was back on the
+            // Measured on example-host before this: a stream moved by hand was back on the
             // previous sink five seconds later.
             //
             // The exception is a REMOTE default, where this loop is not redundant but is the whole
@@ -400,7 +400,7 @@ async fn main() -> Result<()> {
     // A failed FIRST graph read must not be fatal, and this used to be. `pw-dump` runs under a six
     // second timeout; on a loaded host it loses that race, the daemon exited, systemd restarted it
     // straight back into the same timeout, and the loop held for as long as the load did. Observed
-    // on corbet-server at load average 17: no daemon, no sockets bound, both JackTrip legs gone --
+    // on example-host at load average 17: no daemon, no sockets bound, both JackTrip legs gone --
     // a transient became an outage because the process refused to exist without a graph.
     //
     // Starting with an empty snapshot marked `error` is strictly better. The refresh loop retries
