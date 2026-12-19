@@ -20,12 +20,17 @@ checks = ["rust", "contrib"]
 workflow = "ci"
 command = ["bash", ".ci/run-job.sh"]
 
+
 # The release is three static Linux binaries (x86_64, musl: cmxrd, cmxrctl, cmxr-tray) and SHA256SUMS, built only when a release is
 # dispatched. aarch64 is not built: no runner of that architecture is declared, and `ccid release` has no Linux leg for another one.
 [checks.release-build]
 kind = "commands"
 commands = [["bash", ".ci/release-build.sh"]]
-# never cached: a cached check sees only its declared environment, and the release run hands over CIDR_RELEASE_*
+# never cached: a cached check sees only its declared environment, and the release run hands over CCID_RELEASE_*
 cache = false
 
-[publish]
+[release]
+kind = "binary"
+version = "Cargo.toml"
+platforms = ["linux-x86_64"]
+build = ["release-build"]
