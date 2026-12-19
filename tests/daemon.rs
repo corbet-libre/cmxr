@@ -771,6 +771,11 @@ fn a_client_appearing_is_not_a_graph_change_but_a_node_is() {
     world.until("the second sink to arrive", |s| {
         s["outputs"].as_array().is_some_and(|o| o.len() == 2)
     });
+    // The stage can reach the daemon twice: as the appended event and inside the monitor's own
+    // opening dump, when the monitor subscribed between the two writes. On a loaded machine the
+    // second arrives after the first refresh has completed, and a refresh it starts after the
+    // poison below fails for a reason that has nothing to do with Clients. Let it land first.
+    std::thread::sleep(Duration::from_millis(1500));
 
     // Poison the read without saying so. From here, `health` going red means it looked.
     world.break_graph_source_quietly();
