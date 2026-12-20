@@ -774,8 +774,12 @@ fn a_client_appearing_is_not_a_graph_change_but_a_node_is() {
     // The stage can reach the daemon twice: as the appended event and inside the monitor's own
     // opening dump, when the monitor subscribed between the two writes. On a loaded machine the
     // second arrives after the first refresh has completed, and a refresh it starts after the
-    // poison below fails for a reason that has nothing to do with Clients. Let it land first.
-    std::thread::sleep(Duration::from_millis(1500));
+    // poison below fails for a reason that has nothing to do with Clients. Observing the two
+    // outputs above only proves the FIRST refresh landed, and a fixed sleep only shrinks the
+    // race, so wait for the refreshes themselves to be done: no new one-shot graph read for ten
+    // times the 120 ms debounce. After this returns, nothing the stage caused can still be
+    // pending when the read is poisoned below.
+    world.until_graph_reads_settle(Duration::from_millis(1200));
 
     // Poison the read without saying so. From here, `health` going red means it looked.
     world.break_graph_source_quietly();

@@ -12,6 +12,16 @@
 # changed", which is exactly what an appended line here is.
 set -eu
 
+# Record each one-shot read, as `pw-link` and `wpctl` record theirs. A refresh is exactly one
+# such read, so the count of these lines is the number of refreshes the daemon has started --
+# which is what lets a test wait for the refreshes a staged graph caused to be done landing,
+# instead of sleeping a fixed time and hoping the race had closed in between. The `--monitor`
+# stream is not a read and is not recorded. Logging comes before the failure check below so a
+# failed read still counts: a refresh that finds PipeWire gone is still a refresh.
+if [ "${1:-}" != "--monitor" ] && [ -n "${CMXR_FAKE_LOG:-}" ]; then
+    printf 'pw-dump\n' >>"$CMXR_FAKE_LOG"
+fi
+
 # A staged failure of the graph read itself. The daemon cannot see a PipeWire that has gone away
 # any other way, and that is the one fault it can always detect about itself.
 if [ -e "${CMXR_FAKE_GRAPH}.broken" ]; then

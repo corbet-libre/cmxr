@@ -381,6 +381,48 @@ impl World {
             .collect()
     }
 
+    /// How many one-shot graph reads the daemon has made, i.e. how many refreshes it has
+    /// started. Recorded by the fake `pw-dump`; the `--monitor` stream is not a read and does
+    /// not count.
+    fn graph_reads(&self) -> usize {
+        self.calls_matching("pw-dump").len()
+    }
+
+    /// Wait until no graph read has started for `quiet` -- and, in particular, until every
+    /// refresh the caller caused has landed.
+    ///
+    /// A single staged graph can reach the daemon twice (the appended event and, when the
+    /// monitor subscribed in between, inside its opening dump), so observing the new snapshot
+    /// is not enough: the second delivery can sit in the monitor stream, or in its 120 ms
+    /// debounce, and start a refresh after whatever the caller does next. Waiting for the
+    /// snapshot and then sleeping a fixed time only shrinks that race. This waits for the
+    /// reads themselves to stop -- count unchanged across a window many times the debounce --
+    /// so when it returns, no refresh caused before this call can still be pending. The
+    /// deadline is `PATIENCE`, so a daemon that never settles fails here rather than hanging.
+    pub fn until_graph_reads_settle(&self, quiet: Duration) {
+        let deadline = Instant::now() + PATIENCE;
+        let mut last = self.graph_reads();
+        let mut quiet_since = Instant::now();
+        loop {
+            sleep(Duration::from_millis(50));
+            let reads = self.graph_reads();
+            if reads != last {
+                last = reads;
+                quiet_since = Instant::now();
+            } else if quiet_since.elapsed() >= quiet {
+                return;
+            }
+            if Instant::now() >= deadline {
+                panic!(
+                    "graph reads never settled within {PATIENCE:?} after {last} reads\
+                     \ncalls: {:#?}\ndaemon stderr: {}",
+                    self.calls(),
+                    self.daemon_stderr(),
+                );
+            }
+        }
+    }
+
     /// The persisted state file, or `None` if the daemon has not written one.
     pub fn persisted_state(&self) -> Option<Value> {
         let path = self.state_home.join("nixaudio/state.json");
