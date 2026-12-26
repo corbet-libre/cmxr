@@ -18,7 +18,7 @@ scheduler = "forgejo"
 runs_on = "linux"
 checks = ["rust", "contrib"]
 workflow = "ci"
-command = ["bash", ".ci/run-job.sh"]
+command = ["ccid:run-declared-checks"]
 
 # The release is three static Linux binaries (x86_64, musl: cmxrd, cmxrctl, cmxr-tray) and SHA256SUMS, built only when a release is
 # dispatched. aarch64 is not built: no runner of that architecture is declared, and `ccid release` has no Linux leg for another one.
