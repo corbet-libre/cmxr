@@ -11,7 +11,7 @@ a D-Bus daemon (`cmxrd`) over `pw-dump`/`pw-link`/`wpctl` (`src/graph.rs`,
 real daemon against a fake PipeWire and a fake JackTrip.
 
 Formerly named `caudio` (crate `nixaudio` 0.2.0 before that). It was
-extracted with full history from `corbet-nix/nixaudio-corbet-ch`. The
+extracted with full history from `corbet-nix/nixaudio`. The
 NixOS modules, JackTrip packaging, and host wiring stay in that
 repository; this one owns the reusable mechanism.
 
